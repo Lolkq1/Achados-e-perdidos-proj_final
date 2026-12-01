@@ -15,20 +15,47 @@ async function dynamicObjetos(req, res) {
             if (objs.length === 0 && pag !== 1) {
                 return res.redirect('/u/objetos/')
             }
+            let blocos = await getAllBlocos()
+            let categorias = await getAllCategorias()
+            let etiquetasCor = await ListarEtiquetaCor()
+            let etiquetasMaterial = await ListarEtiquetaMarca()
+            let etiquetasMarca = await ListarEtiquetaMaterial()
             return res.render('authNeeded/objetos_registrados_user.ejs', {
                 objs: objs,
                 pag: pag,
-                usuario: res.locals.user.email
+                usuario: res.locals.user.email,
+                blocos: blocos,
+                categorias: categorias,
+                tipo: res.locals.user.tipo
             })
+        }
+        let etqs = [req.query.cor, req.query.marca, req.query.material]
+        for (let x in etqs) {
+            if (!etqs[x]) {
+                etqs.splice(x, 1)
+            }
         }
         let objs = await getObjetos(7, 'DESC', pag)
         if (objs.length === 0 && pag !== 1) {
             return res.redirect('/u/objetos/') 
         }
+            let blocos = await getAllBlocos()
+            let categorias = await getAllCategorias()
+            let etiquetasCor = await ListarEtiquetaCor()
+            let etiquetasMaterial = await ListarEtiquetaMarca()
+            let etiquetasMarca = await ListarEtiquetaMaterial()
         return res.render('authNeeded/objetos_registrados.ejs', {
             objs: objs,
             pag: pag,
-            usuario: res.locals.user.email
+            blocos:blocos,
+            usuario: res.locals.user.email,
+            categorias: categorias,
+            etiquetas: {
+                cor: etiquetasCor,
+                material: etiquetasMaterial,
+                marca: etiquetasMarca
+            },
+            tipo: res.locals.user.tipo
         })
     } catch(err) {
             console.log(err)
@@ -51,7 +78,8 @@ async function dynamicObjetoCriacao(req, res) {
                 cor: etiquetasCor,
                 marca: etiquetasMarca,
                 material: etiquetasMaterial
-            }
+            },
+            tipo: res.locals.user.tipo
         })
     } catch(err) {
             console.log(err)
@@ -98,7 +126,8 @@ async function dynamicObjetoEditar(req, res) {
                 cor: etiquetasCor,
                 marca: etiquetasMarca,
                 material: etiquetasMaterial
-            }
+            },
+            tipo: res.locals.user.tipo
         })
     } catch(err) {
         console.log(err)

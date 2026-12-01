@@ -25,6 +25,11 @@
                 <a class="nav-link active-link" href="/u/solicitacoes"><i class="bi bi-clipboard-check-fill"></i> Solicitações</a>
                 <a class="nav-link" href="/u/etiquetas"><i class="bi bi-tags"></i> Etiquetas</a>
                 <a class="nav-link" href="/u/categorias"><i class="bi bi-grid"></i> Categorias</a>
+                <% if (tipo === 'administrador') { %>
+                    <a class="nav-link" href="/u/usuarios/"><i class="bi bi-people"></i> Usuários</a>
+                <% } else if (tipo === 'entregador') { %>
+                    <a class="nav-link" href="/u/entregas/"><i class="bi bi-scooter"></i> Entregas</a>
+                <% } %>
             </div>
         </nav>
 
@@ -119,6 +124,10 @@
                                 <input type="email" id="entregador" class="form-control form-control-modern" placeholder="entregador@ifal.edu.br" value="<%= sol.sol_responsavel_entrega %>">
                             </div>
                         </div>
+                            <div class="col-md-6 my-4">
+                                <label for="id_obj" class="form-label fw-bold text-success">ID do Objeto</label>
+                                <input type="text" id="id_obj" class="form-control form-control-modern" value="<%= sol.sol_id_objeto%>">
+                            </div>
 
                         <div class="mb-4">
                             <label class="form-label fw-bold text-success" for="descricao">

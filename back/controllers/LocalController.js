@@ -124,14 +124,16 @@ async function dynamicLocais(req, res) {
                 locs: locs,
                 pag: pag,
                 busca: busca,
-                usuario: res.locals.user.email
+                usuario: res.locals.user.email,
+                tipo: res.locals.user.tipo
             })
         } else {
             return res.render('authNeeded/locais_registrados_user.ejs', {
                 locs: locs,
                 pag: pag,
                 busca: busca,
-                usuario: res.locals.user.email
+                usuario: res.locals.user.email,
+                tipo: res.locals.user.tipo
             })
         }
     } catch (err) {
@@ -146,7 +148,8 @@ async function dynamicLocalCriacao(req, res) {
             return res.redirect('/i/login')
         }
         return res.render('authNeeded/local.ejs', {
-            usuario: res.locals.user.email
+            usuario: res.locals.user.email,
+            tipo: res.locals.user.tipo
         })
     } catch (err) {
         console.log(err)
@@ -166,7 +169,8 @@ async function dynamicLocalEdicao(req, res) {
         let loc = await pegarLocal(id)
         return res.render('authNeeded/local_edit.ejs', {
             usuario: res.locals.user.email,
-            loc: loc
+            loc: loc,
+            tipo: res.locals.user.tipo
         })
     } catch (err) {
         console.log(err)

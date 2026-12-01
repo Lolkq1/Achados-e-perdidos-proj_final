@@ -14,7 +14,16 @@ async function getObjetos(limit, ordem, pag) {
         let [objs] = await pool.execute(`select o.*, c.nome as categoria_nome, CONCAT(l.nome, ', ', 'bloco de ', l.bloco) as localformat from objeto as o left join categoria as c on o.id_categoria = c.id left join local as l ON o.id_local = l.id ORDER BY o.id ${ordem} limit ? offset ?`, [limit, (pag-1)*limit])
         return objs
     } catch (err) {
+        console.log(err)
         throw new Error('erro interno do servidor', {cause: 500})
+    }
+}
+
+async function updateObjetoStatus(id, status) {
+    try {
+        await pool.execute('UPDATE objeto SET situacao=? WHERE id=?', [status, id])
+    } catch(err) {
+        throw new Error("Situaçao inválida. [Perdido/Devolvido/Destinado a doação]", {cause: 422})
     }
 }
 
@@ -96,4 +105,4 @@ async function DeletarObjeto(id){
     return objeto
 }
 
-module.exports = {getObjetos, getObjetosUser, getObjetosPerdidos, insertObjeto, DeletarObjeto, AtualizarObjeto, ListarObjetoPorId}
+module.exports = {getObjetos, getObjetosUser, getObjetosPerdidos, insertObjeto, DeletarObjeto, AtualizarObjeto, ListarObjetoPorId, updateObjetoStatus}

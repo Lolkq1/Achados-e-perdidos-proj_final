@@ -24,6 +24,11 @@
                 <a class="nav-link" href="/u/solicitacoes"><i class="bi bi-clipboard-check"></i> Solicitações</a>
                 <a class="nav-link" href="/u/etiquetas"><i class="bi bi-tags"></i> Etiquetas</a>
                 <a class="nav-link" href="/u/categorias"><i class="bi bi-grid"></i> Categorias</a>
+                <% if (tipo === 'administrador') { %>
+                    <a class="nav-link" href="/u/usuarios/"><i class="bi bi-people"></i> Usuários</a>
+                <% } else if (tipo === 'entregador') { %>
+                    <a class="nav-link" href="/u/entregas/"><i class="bi bi-scooter"></i> Entregas</a>
+                <% } %>
             </div>
         </nav>
 

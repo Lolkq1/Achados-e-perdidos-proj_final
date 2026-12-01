@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Editar usuário - IFAL</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/local.css">
+
+    <script src="/authNeeded/usuario_editt.js" defer></script>
+</head>
+
+<body>
+    <div class="d-flex">
+
+        <!-- SIDEBAR -->
+        <nav class="sidebar-custom text-white p-3">
+            <div class="sidebar-brand mb-4">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="ifal-dot"></span>
+                    <span>Achados & Perdidos</span>
+                </div>
+
+                <span class="sidebar-badge">Campus IFAL</span>
+            </div>
+
+            <div class="nav flex-column">
+                <a class="nav-link" href="/u/objetos">
+                    <i class="bi bi-box-seam"></i> Objetos
+                </a>
+
+                <a class="nav-link" href="/u/locais">
+                    <i class="bi bi-geo-alt-fill"></i> Locais
+                </a>
+
+                <a class="nav-link" href="/u/solicitacoes">
+                    <i class="bi bi-clipboard-check"></i> Solicitações
+                </a>
+
+                <a class="nav-link" href="/u/etiquetas">
+                    <i class="bi bi-tags"></i> Etiquetas
+                </a>
+
+                <a class="nav-link" href="/u/categorias">
+                    <i class="bi bi-grid"></i> Categorias
+                </a>
+
+                <a class="nav-link active-link" href="/u/usuarios">
+                    <i class="bi bi-people-fill"></i> Usuários
+                </a>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <div class="d-flex flex-column flex-grow-1">
+
+            <!-- TOPBAR -->
+            <nav class="navbar navbar-expand topbar-custom px-4">
+                <div class="d-flex align-items-center gap-2 text-success fw-bold small">
+                    <i class="bi bi-building-check fs-5"></i>
+                    <span>Sistema Institucional de Achados e Perdidos</span>
+                </div>
+
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span class="user-pill d-flex align-items-center gap-2">
+                        <i class="bi bi-person-badge-fill"></i>
+                        <%= usuario %>
+                    </span>
+
+                    <a href="#" class="btn btn-outline-danger btn-sm btn-rounded" id="sair_btn">
+                        <i class="bi bi-box-arrow-right"></i> Sair
+                    </a>
+                </div>
+            </nav>
+
+            <!-- PAGE CONTENT -->
+            <div class="p-4">
+
+                <!-- HERO -->
+                <div class="hero-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div style="position: relative; z-index: 1;">
+                        <span class="hero-tag">
+                            <i class="bi bi-person-gear"></i> Gerenciamento
+                        </span>
+
+                        <h3 class="fw-bold mb-1">Editar conta de usuário</h3>
+
+                        <p class="mb-0 text-white-50 small">
+                            Atualize as informações e o tipo de acesso da conta selecionada.
+                        </p>
+                    </div>
+
+                    <div class="hero-illustration d-none d-md-flex align-items-center gap-3">
+                        <i class="bi bi-person-fill fs-3 text-warning"></i>
+                        <i class="bi bi-pencil-square fs-3 text-white"></i>
+                        <i class="bi bi-shield-check fs-3 text-info"></i>
+                    </div>
+                </div>
+
+                <!-- FORM CARD -->
+                <div class="card card-modern p-4 user-edit-card">
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-1">
+                            <i class="bi bi-person-vcard text-success me-2"></i>
+                            Dados da conta
+                        </h5>
+
+                        <span class="text-muted small">
+                            Edite os campos abaixo e salve as alterações.
+                        </span>
+                    </div>
+
+                    <form action="/solicitacao" method="post" class="main2">
+
+                        <h1 class="m-3" id="main-title"></h1>
+
+                        <div class="form-group mx-3 my-3">
+
+                            <div class="linha user-edit-field">
+                                <label for="nome">
+                                    <i class="bi bi-person me-1"></i>
+                                    Nome
+                                </label>
+
+                                <input
+                                    type="nome"
+                                    class="form-control"
+                                    id="nome"
+                                    value="<%= user.nome %>"
+                                    placeholder="Nome do usuário"
+                                >
+                            </div>
+
+                            <div class="linha user-edit-field">
+                                <label for="email">
+                                    <i class="bi bi-envelope me-1"></i>
+                                    Email
+                                </label>
+
+                                <input
+                                    type="email"
+                                    class="form-control"
+                                    id="email"
+                                    value="<%= user.email %>"
+                                    placeholder="Email do usuário"
+                                >
+                            </div>
+
+                            <label for="tipo" class="my-2 user-edit-label">
+                                <i class="bi bi-shield-check me-1"></i>
+                                Tipo de conta
+                            </label>
+
+                            <select name="tipo" id="tipo" class="form-select user-edit-select">
+                                <option value="comum" <%= user.tipo === "comum" ? 'selected' : '' %>>
+                                    Comum
+                                </option>
+
+                                <option value="entregador" <%= user.tipo === "entregador" ? 'selected' : '' %>>
+                                    Entregador
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- ACTIONS -->
+                        <div class="form-group mx-3 my-3 user-edit-actions">
+                            <button class="btn btn-ifal my-3" id="btn">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Salvar alterações
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary my-3 btn-rounded"
+                                id="btn_voltar"
+                                onclick="document.location.href='/u/solicitacoes'"
+                            >
+                                <i class="bi bi-arrow-left me-1"></i>
+                                Voltar
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOTSTRAP -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- LOGOUT -->
+    <script>
+        const btn = document.querySelector("#sair_btn")
+
+        btn.addEventListener('click', async (e) => {
+            e.preventDefault()
+
+            let a = await fetch('/api/user/logout')
+            let b = await a.text()
+            let c = await JSON.parse(b)
+
+            alert(c.msg)
+
+            if (a.ok) {
+                document.location.href='/i/login'
+            }
+        })
+    </script>
+</body>
+</html>

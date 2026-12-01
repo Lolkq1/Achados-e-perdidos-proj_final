@@ -15,13 +15,15 @@ async function dynamicCategoria(req, res) {
             return res.render('authNeeded/categorias_registradas_user.ejs', {
                 cats: cats,
                 pag: pag,
-                usuario: res.locals.user.email
+                usuario: res.locals.user.email,
+                tipo: res.locals.user.tipo
             })
         }
         return res.render('authNeeded/categorias_registradas.ejs', {
             cats: cats,
             pag: pag,
-            usuario: res.locals.user.email
+            usuario: res.locals.user.email,
+            tipo: res.locals.user.tipo
         })
     } catch(err) {
         throw new Error("kratos_sheikmar3000",{cause: 500})
@@ -38,7 +40,8 @@ async function dynamicCategoriaEditar(req, res) {
         let cat = await mod.pegarCategoria(id)
         return res.render("authNeeded/categoriaedit.ejs", {
             Categoria: cat, 
-            usuario: res.locals.user.email
+            usuario: res.locals.user.email,
+            tipo: res.locals.user.tipo
         })
     } catch(err) {
         throw new Error("kratos_sheikmar3000",{cause: 500})
@@ -50,7 +53,8 @@ async function dynamicCategoriaCriacao(req, res) {
     try {
         
         return res.render("authNeeded/categoria.ejs", {
-            usuario: res.locals.user.email
+            usuario: res.locals.user.email,
+            tipo: res.locals.user.tipo
         })
     } catch(err) {
         throw new Error("kratos_sheikmar3000",{cause: 500})

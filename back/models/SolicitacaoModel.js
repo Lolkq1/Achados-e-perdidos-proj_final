@@ -38,6 +38,24 @@ async function getSolicitacaoById(id) {
     }
 }
 
+async function getSolicitacaoByObjetoId(id) {
+    try {
+        console.log(id)
+        let [sol] = await pool.execute("SELECT * FROM solicitacao WHERE id_objeto=?", [id])
+        if (sol.length === 0) {
+            throw new Error("solicitação não encontrada.", {cause: 404})
+        }
+        console.log(sol[0])
+        return sol[0]
+    } catch(err) {
+        if (err.cause === 404) {
+            throw err;
+        } else {
+            throw new Error("erro interno do servidor", {cause: 500})
+        }
+    }
+}
+
 async function alterarStatusSolicitacao(id, status) {
     try {
         await pool.execute('UPDATE solicitacao SET status=? WHERE id=?', [status,id])
@@ -89,16 +107,19 @@ async function getSolicitacoesByUserId(uid, limit, ordem, pag) {
     }
 }
 
-async function modSolicitacao(id, descricao, data_perdido, status, id_local, turno, data_entrega, responsavel_entrega) {
+async function modSolicitacao(id, descricao, data_perdido, status, id_local, turno, data_entrega, responsavel_entrega, id_objeto) {
     try {
         
         let [sol] = await pool.execute(
-            'UPDATE solicitacao SET descricao_solicitante=?, data_perdido=?, status=?, id_local=?, turno=?, data_entrega=?, responsavel_entrega=? WHERE id=?', 
-            [descricao, data_perdido, status, id_local, turno, data_entrega, responsavel_entrega, id]
+            'UPDATE solicitacao SET descricao_solicitante=?, data_perdido=?, status=?, id_local=?, turno=?, data_entrega=?, responsavel_entrega=?, id_objeto=? WHERE id=?', 
+            [descricao, data_perdido, status, id_local, turno, data_entrega, responsavel_entrega, id_objeto, id]
         );
         return sol; 
     } catch(err) {
         console.log(err);
+        if (err.errno === 1452) {
+            throw new Error('o objeto inserido não existe.', {cause: 422})
+        }
         throw new Error('erro interno do servidor', {cause: 500});
     }
 }
@@ -113,9 +134,10 @@ async function getSolicitacoes(limit, ordem, pag) {
         throw new Error('pagina (sql display) não informado.', {cause: 422})
     }
     try {
-        let [sols] = await pool.execute(`select s.*, u.email as email_solicitante, e.email as email_entregador from solicitacao 
-            as s JOIN usuario as u ON s.id_usuario = u.id LEFT JOIN usuario as e ON s.responsavel_entrega=e.id ORDER BY s.id ${ordem} limit ? 
+        let [sols] = await pool.execute(`select s.*, u.email as email_solicitante, e.email as email_entregador, o.situacao as obj_status from solicitacao 
+            as s JOIN usuario as u ON s.id_usuario = u.id LEFT JOIN usuario as e ON s.responsavel_entrega=e.id LEFT JOIN objeto as o ON s.id_objeto=o.id ORDER BY s.id ${ordem} limit ? 
             offset ?`, [limit, (pag-1)*limit])
+            console.log(sols)
         return sols
     } catch (err) {
         console.log(err)
@@ -128,7 +150,7 @@ async function getDetailedSolicitacao(id) {
         console.log("id aki", id)
         let [sol] = await pool.execute(`select s.id as sol_id, s.status as sol_status, s.turno as sol_turno, s.data_entrega as sol_data_entrega, s.id_objeto as sol_id_objeto, s.id_usuario as sol_id_usuario, u.email as sol_responsavel_entrega, s.descricao_solicitante as sol_descricao, s.data_perdido as sol_data_perdido, s.id_local as sol_local, l.bloco as sol_bloco FROM solicitacao as s JOIN local as l ON s.id_local = l.id LEFT JOIN usuario as u ON s.responsavel_entrega = u.id WHERE s.id=?`,[id])
         if (sol.length === 0 ) {
-            return new Error('não encontrado', {cause: 404})
+            throw new Error('não encontrado', {cause: 404})
         }
         return sol[0]
     } catch(err) {
@@ -136,4 +158,13 @@ async function getDetailedSolicitacao(id) {
     }
 }
 
-module.exports = {deleteSolicitacao, modSolicitacao, alterarStatusSolicitacao, getSolicitacaoById, insertSolicitacao, setEntregadorSolicitacao, setObjetoSolicitacao, getSolicitacoes, getSolicitacoesByUserId, getDetailedSolicitacao}
+async function getEntregadorSolicitacoes(id, pag, ordem, limit) {
+    try {
+        let [sols] = await pool.execute('SELECT s.id as id, s.data_perdido as data_perdido ,s.data_entrega as data_entrega, o.id as id_objeto, u.email as email_solicitante, s.descricao_solicitante as descricao, o.situacao as obj_status FROM solicitacao as s LEFT JOIN objeto as o ON s.id_objeto = o.id LEFT JOIN usuario as u ON s.id_usuario = u.id WHERE s.responsavel_entrega=? ORDER BY id '+ordem+' LIMIT ? OFFSET ?',[id, limit, (pag-1)*limit])
+        return sols
+    } catch(err) {
+        throw err
+    }
+}
+
+module.exports = {deleteSolicitacao, modSolicitacao, getSolicitacaoByObjetoId, getEntregadorSolicitacoes, alterarStatusSolicitacao, getSolicitacaoById, insertSolicitacao, setEntregadorSolicitacao, setObjetoSolicitacao, getSolicitacoes, getSolicitacoesByUserId, getDetailedSolicitacao}

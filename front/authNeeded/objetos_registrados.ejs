@@ -24,7 +24,8 @@
                 <a class="nav-link" href="/u/solicitacoes"><i class="bi bi-clipboard-check"></i> Solicitações</a>
                 <a class="nav-link" href="/u/etiquetas"><i class="bi bi-tags"></i> Etiquetas</a>
                 <a class="nav-link" href="/u/categorias"><i class="bi bi-grid"></i> Categorias</a>
-            </div>
+                <a class="nav-link" href="/u/usuarios/"><i class="bi bi-people"></i> Usuários</a>
+           </div>
         </nav>
 
         <div class="d-flex flex-column flex-grow-1">
@@ -100,8 +101,8 @@
                                         <tr>
                                             <td><span class="id-pill">#<%= obj.id %></span></td>
                                             <td>
-                                                <span class="badge <%= obj.situacao === 'Achado' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' %> rounded-pill px-3 py-2">
-                                                    <i class="bi <%= obj.situacao === 'Achado' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill' %> me-1"></i>
+                                                <span class="badge <%= obj.situacao === 'Devolvido' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' %> rounded-pill px-3 py-2">
+                                                    <i class="bi <%= obj.situacao === 'Devolvido' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill' %> me-1"></i>
                                                     <%= obj.situacao %>
                                                 </span>
                                             </td>

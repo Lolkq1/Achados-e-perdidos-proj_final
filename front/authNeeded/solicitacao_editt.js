@@ -32,6 +32,7 @@ btn1.addEventListener('click', async (e) => {
     let turno = document.querySelector("#turno")
     let status = document.querySelector("#status")
     let entregador = document.querySelector("#entregador")
+    let id_objeto = document.querySelector("#id_obj")
 
     let a = await fetch('/api/solicitacao/' + document.location.toString().split('/')[5], {
         method: 'PUT',
@@ -42,7 +43,8 @@ btn1.addEventListener('click', async (e) => {
             data_entrega: data_entrega.value,
             data_perdido: data_perdido.value,
             status: status.value,
-            responsavel_entrega: entregador.value
+            responsavel_entrega: entregador.value,
+            id_objeto: id_objeto.value
         }),
         headers: {
             'content-type': 'application/json'

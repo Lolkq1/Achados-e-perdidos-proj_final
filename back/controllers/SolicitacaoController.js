@@ -1,5 +1,7 @@
+const res = require('express/lib/response.js')
 const { getAllBlocos, getLocaisByBloco } = require('../models/LocalModel.js')
-const {deleteSolicitacao, modSolicitacao, alterarStatusSolicitacao, insertSolicitacao, getSolicitacaoById, setEntregadorSolicitacao, setObjetoSolicitacao, getSolicitacoesByUserId, getSolicitacoes, getDetailedSolicitacao} = require('../models/SolicitacaoModel.js')
+const { ListarObjetoPorId, updateObjetoStatus, } = require('../models/ObjetoModel.js')
+const {deleteSolicitacao, modSolicitacao, alterarStatusSolicitacao,  insertSolicitacao, getSolicitacaoById, setEntregadorSolicitacao, getEntregadorSolicitacoes, setObjetoSolicitacao, getSolicitacoesByUserId, getSolicitacoes, getDetailedSolicitacao,  getSolicitacaoByObjetoId} = require('../models/SolicitacaoModel.js')
 const { getUserByEmail } = require('../models/UserModel.js')
 
 async function cadastrarSolicitacao(req, res) {
@@ -17,6 +19,18 @@ async function cadastrarSolicitacao(req, res) {
 async function getSolicitacoesENTREGADOR() {
     //dps eu faço vou almoçar mas so pra eu lembrar da logica:
     //so preciso retornar todas as solicitacoes que estejam com status "Aprovada" e verificar se o usuário q ta pedindo é entregador
+    
+}
+
+async function dynamicSolicitacaoCriacao(req, res) {
+    try {
+        return res.render('authNeeded/solicitacao.ejs', {
+            usuario: res.locals.user.email,
+            tipo: res.locals.user.tipo
+        })
+    } catch(err) {
+        return res.redirect('/u/solicitacoes')
+    }
 }
 
 async function alterarSolicitacao(req, res) {
@@ -24,7 +38,7 @@ async function alterarSolicitacao(req, res) {
         if (!req.params.id) {
             return res.status(422).json({msg: 'id não informado.'})
         }
-        let {descricao_solicitante, data_perdido, status, id_local, turno, data_entrega, responsavel_entrega} = req.body
+        let {descricao_solicitante, data_perdido, status, id_local, turno, data_entrega, responsavel_entrega, id_objeto} = req.body
         let id = parseInt(req.params.id)
         
         if (res.locals.user.tipo !== 'administrador') {
@@ -42,17 +56,48 @@ async function alterarSolicitacao(req, res) {
         if (!data_entrega) {
             data_entrega = null
         }
-        await modSolicitacao(id, descricao_solicitante, data_perdido, status, id_local, turno, data_entrega, responsavel_entrega)
+        if (id_objeto) {
+            let obj = await ListarObjetoPorId(id_objeto)
+            if (!obj) {
+                return res.status(422).json({msg: 'O objeto inserido não existe.'})
+            }   
+            if (obj.status === 'Devolvido' || obj.status === 'Destinado a doação') {
+                return res.status(422).json({msg: 'O objeto inserido já foi devolvido ou está destinado a doação.'})
+            }
+        } else {
+            id_objeto = null
+        }
+        await modSolicitacao(id, descricao_solicitante, data_perdido, status, id_local, turno, data_entrega, responsavel_entrega, id_objeto)
         return res.json({msg: 'Alteração concluida com sucesso!'})
     } catch(err) {
         return res.status(err.cause || 500).json({msg: err.message})
     }
 }
 
+async function finalizarEntrega(req, res) {
+    try {
+        if (!req.params.id) {
+            return res.status(422).json({msg:"Id não informado."})
+        }
+        if (res.locals.user.tipo !== 'entregador') {
+            return res.status(403).json({msg: 'Você não tem permissão para isso.'})
+        }
+        let obj = await getSolicitacaoByObjetoId(req.params.id)
+        if (obj.responsavel_entrega !== res.locals.user.id) {
+            return res.status(403).json({msg: 'Você não tem permissão para isso.'})
+        }
+        await updateObjetoStatus(req.params.id, "Devolvido")
+        return res.json({msg: 'Entrega finalizada.'})
+    } catch(err) {
+        if (err.cause === 404) return res.status(404).json({msg: 'a solicitação não existe.'}) 
+        return res.status(500).json({msg: 'erro interno do servidor'})
+    }
+}
+
 async function getSolicitacao(req, res) {
     try {   
     let sol = await getSolicitacaoById(req.params.id) 
-    if (res.locals.user.id !== sol.id_usuario && res.locals.user.tipo !== "admin") {
+    if (res.locals.user.id !== sol.id_usuario && res.locals.user.tipo !== "administrador") {
         return res.status(403).json({msg: 'Não autorizado.'})
     }
     return res.json({sol: sol})
@@ -66,7 +111,7 @@ async function getSolicitacoesByUser(req, res) {
     try {
         let uid = parseInt(req.params.uid)
         e=true 
-        if (res.locals.user.id !== uid && res.locals.user.tipo !== "admin") {
+        if (res.locals.user.id !== uid && res.locals.user.tipo !== "administrador") {
             return res.status(403).json({msg: 'Não autorizado.'})
         }
         let sols = await getSolicitacoesByUserId(uid)
@@ -87,7 +132,7 @@ async function removerSolicitacao(req, res) {
         } 
             let id = parseInt(req.params.id)
             let sol = await getSolicitacaoById(id)
-            if (sol.id_usuario !== res.locals.user.id) {
+            if (sol.id_usuario !== res.locals.user.id && res.locals.user.tipo !== 'administrador') {
                 return res.status(403).json({msg: 'Não autorizado.'})
             }
             await deleteSolicitacao(req.params.id)
@@ -109,25 +154,58 @@ async function dynamicSolicitacoes(req, res) {
         }
         let uid = parseInt(req.params.uid)
         let pag = parseInt(req.query.pag)
+        if (pag < 0 || pag === 0 || isNaN(pag)) {
+            return res.redirect('/u/solicitacoes')
+        }
+        
         if (res.locals.user.tipo === 'administrador') {
             let sols = await getSolicitacoes(7, 'DESC', pag)
+            if (sols.length === 0 && pag !== 1 ) {
+                return res.redirect('/u/solicitacoes')
+            }
             return res.render('authNeeded/solicitacoes_devolucao_adm.ejs', {
                 sols: sols,
                 pag: pag,
-                usuario: res.locals.user.email 
+                usuario: {email: res.locals.user.email, uid: res.locals.user.id, tipo: res.locals.user.tipo}
             })
         }
         let sols = await getSolicitacoesByUserId(uid, 7, 'DESC', pag)
-        if (sols.length === 0 && pag !== 1 || pag < 0 || pag === 0 || isNaN(pag)) {
+        if (sols.length === 0 && pag !== 1) {
             return res.redirect('/u/solicitacoes')
         }
         return res.render('authNeeded/minhas_solicitacoes_devolucao.ejs', {
             sols: sols,
             pag: pag,
-            usuario: res.locals.user.email
+            usuario: res.locals.user.email,
+            tipo: res.locals.user.tipo
         })
     } catch(err) {
             return res.redirect(`/u/inicial`)
+    }
+}
+
+async function dynamicSolicitacaoEntregas(req, res) {
+    try {
+        console.log('lobos.')
+        if (!req.query.pag) {
+            console.log('no pag')
+            return res.redirect('/u/entregas?pag=1')
+        }
+        let pag = parseInt(req.query.pag)
+        if (pag < 0 || pag === 0 || isNaN(pag)) {
+            console.log('dar nn')
+            return res.redirect('/u/entregas')
+        }
+        let sols = await getEntregadorSolicitacoes(res.locals.user.id, pag, 'DESC', 7)
+        return res.render('authNeeded/entregas.ejs', {
+            usuario: res.locals.user.email,
+            sols: sols,
+            pag: pag,
+            tipo: res.locals.user.tipo
+        })
+    } catch(err) {
+        console.log(err)
+        return res.redirect('/u/painel_entregador')
     }
 }
 
@@ -154,7 +232,8 @@ async function dynamicSolicitacaoEditar(req, res) {
             sol: sol,
             blocos: blocos,
             locaisInit: locaisInit,
-            usuario: res.locals.user.email
+            usuario: res.locals.user.email,
+            tipo: res.locals.user.tipo
         })
     } catch(err) {
         console.log(err)
@@ -162,4 +241,4 @@ async function dynamicSolicitacaoEditar(req, res) {
     }
 }
 
-module.exports = {getSolicitacao, alterarSolicitacao, cadastrarSolicitacao, getSolicitacoesByUser, getSolicitacoes, dynamicSolicitacoes, removerSolicitacao, dynamicSolicitacaoEditar}
+module.exports = {getSolicitacao, finalizarEntrega, alterarSolicitacao, dynamicSolicitacaoCriacao, cadastrarSolicitacao, dynamicSolicitacaoEntregas, getSolicitacoesByUser, getSolicitacoes, dynamicSolicitacoes, removerSolicitacao, dynamicSolicitacaoEditar}

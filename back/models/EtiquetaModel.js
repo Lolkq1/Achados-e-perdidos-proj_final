@@ -82,7 +82,7 @@ async function AtualizarEtiqueta(id,marca,cor,material){
 async function DeletarEtiqueta(id) {
     try {
        let etiqueta = await pool.execute('DELETE FROM etiquetaObjeto WHERE id_etiqueta = ?', [id])
-       return Etiqueta
+       return etiqueta
     } catch(err) {
         throw new Error('erro interno do servidor', {cause: 500})
     }

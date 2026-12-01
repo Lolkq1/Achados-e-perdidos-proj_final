@@ -25,6 +25,11 @@
                 <a class="nav-link" href="/u/solicitacoes"><i class="bi bi-clipboard-check"></i> Solicitações</a>
                 <a class="nav-link active-link" href="/u/etiquetas"><i class="bi bi-tags-fill"></i> Etiquetas</a>
                 <a class="nav-link" href="/u/categorias"><i class="bi bi-grid"></i> Categorias</a>
+                <% if (tipo === 'administrador') { %>
+                    <a class="nav-link" href="/u/usuarios/"><i class="bi bi-people"></i> Usuários</a>
+                <% } else if (tipo === 'entregador') { %>
+                    <a class="nav-link" href="/u/entregas/"><i class="bi bi-scooter"></i> Entregas</a>
+                <% } %>
             </div>
         </nav>
 
@@ -63,19 +68,19 @@
                             <label class="form-label fw-bold text-success" for="marca">
                                 <i class="bi bi-award me-1"></i> Marca
                             </label>
-                            <input type="text" id="marca" class="form-control form-control-modern" placeholder="Ex: Samsung, Nike, Faber-Castell, Genérica..." required>
+                            <input type="text" id="marca" class="form-control form-control-modern" placeholder="Ex: Samsung, Nike, Faber-Castell, Genérica..." maxlength="30" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold text-success" for="cor">
                                 <i class="bi bi-palette me-1"></i> Cor
                             </label>
-                            <input type="text" id="cor" class="form-control form-control-modern" placeholder="Ex: Preto, Azul, Verde, Prata..." required>
+                            <input type="text" id="cor" class="form-control form-control-modern" placeholder="Ex: Preto, Azul, Verde, Prata..." maxlength="15" required>
                         </div>
                         <div class="mb-4">
                             <label class="form-label fw-bold text-success" for="material">
                                 <i class="bi bi-layers me-1"></i> Material
                             </label>
-                            <input type="text" id="material" class="form-control form-control-modern" placeholder="Ex: Plástico, Couro, Metal, Tecido..." required>
+                            <input type="text" id="material" class="form-control form-control-modern" placeholder="Ex: Plástico, Couro, Metal, Tecido..." maxlength="20" required>
                         </div>
                         <div class="d-flex gap-2 pt-2">
                             <button type="button" class="btn btn-ifal d-flex align-items-center gap-2" id="btn">
