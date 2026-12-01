@@ -16,4 +16,10 @@ router.post('/', postLocal)
 router.put('/:id', putLocal)
 router.delete('/:id', deleteLocal)
 
+router.post('/', postLocal)
+
+router.put('/:id', putLocal)
+
+router.delete('/:id', deleteLocal)
+
 module.exports = router
