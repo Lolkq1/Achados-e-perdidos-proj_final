@@ -67,6 +67,9 @@ async function putCategoria(req, res) {
         if (!req.params.id) {
             return res.status(422).json({msg: 'Id nao informado.'})
         }
+        if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissao para isso.'})
+        }
         let id = req.params.id
         let {nome} = req.body
         await mod.alterarCategoria(id, nome)
@@ -117,6 +120,10 @@ async function deletarCategoria(req, res) {
     try {
         if (!req.params.id) {
             return res.status(422).json({msg: 'id nao informado'})
+        }
+        
+        if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissao para isso.'})
         }
         let id = parseInt(req.params.id)
         await mod.DeletarCategoria(id)

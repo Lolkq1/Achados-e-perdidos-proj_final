@@ -154,6 +154,9 @@ async function deleteObjeto(req, res) {
         if (!req.params.id) {
             return res.status(422).json({msg: 'id nao informado'})
         }
+        if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissao para isso.'})
+        }
         await DeletarObjeto(req.params.id)
         return res.json({msg: 'Objeto deletado!'})
     } catch(err) {
@@ -164,6 +167,10 @@ async function deleteObjeto(req, res) {
 async function putObjeto(req, res) {
     try {
         let {descricao, data, situacao, turno, local, categoria, etiquetas} = req.body
+        
+        if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissao para isso.'})
+        }
         console.log("put objeto:",String(req.body))
         await AtualizarObjeto(req.params.id, descricao, data, situacao, local, categoria, turno, etiquetas)
         return res.json({msg:'objeto atualizado.'})

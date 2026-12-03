@@ -114,9 +114,14 @@ async function deleteUser(req, res) {
         if (!req.params.id) {
             return res.status(422).json({msg: "id nao informado"})
         }
+        if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissão para isso.'})
+        }
         let id = parseInt(req.params.id)
         await model.apagarUser(id)
+        return res.json({msg: 'usuário deletado!'})
     } catch(err) {
+        console.log(err)
         return res.status(err.cause).json({msg: err.message})
     }
 }
@@ -125,6 +130,9 @@ async function putUser(req, res) {
     try {
         if (!req.params.id) {
             return res.status(422).json({msg: "id nao informado"})
+        }
+        if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissao para isso.'})
         }
         let id = parseInt(req.params.id)
         let {nome, email, tipo} = req.body

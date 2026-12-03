@@ -117,8 +117,11 @@ async function putEtiqueta(req, res) {
      let {id} = req.params
     let {marca,cor,material} = req.body
     
-    let Etiqueta = await AtualizarEtiqueta(id,marca,cor,material)
+     if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissao para isso.'})
+        }
 
+    let Etiqueta = await AtualizarEtiqueta(id,marca,cor,material)
     if(Etiqueta.affectedRows > 0){
         return res.status(200).json({msg:"Etiqueta atualizada."})
     }else{
@@ -133,6 +136,9 @@ async function putEtiqueta(req, res) {
 async function deleteEtiqueta(req, res) {
     try {
         let {id} = req.params
+        if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissao para isso.'})
+        }
         let Etiqueta = await ApagarEtiqueta(id)
         if(Etiqueta.affectedRows === 0){
             return res.status(404).json({msg: "nao existe etiqueta com esse id"})
@@ -149,13 +155,12 @@ async function deleteEtiqueta(req, res) {
 async function postEtiqueta(req, res) {
     try{
             let {marca,cor,material} = req.body
-            if (!marca) marca = null
-            if (!cor) cor = null
-            if (!material) material = null
-            if (!(marca && cor && material)) {
-                return res.status(204)   
+            marca = marca?.trim() || null
+            cor = cor?.trim() || null
+            material = material?.trim() || null
+            if (!marca && !cor && !material) {
+                return res.status(422).json({msg: 'informe ao menos um campo.'})
             }
-
             if (marca.length > 30 || cor.length > 15 || material.length > 20) {
                 return res.status(422).json({msg: 'uma ou mais colunas excede o tamanho máximo permitido.'})
             }

@@ -61,7 +61,7 @@ async function alterarSolicitacao(req, res) {
             if (!obj) {
                 return res.status(422).json({msg: 'O objeto inserido não existe.'})
             }   
-            if (obj.status === 'Devolvido' || obj.status === 'Destinado a doação') {
+            if (obj.situacao === 'Devolvido' || obj.situacao === 'Destinado a doação') {
                 return res.status(422).json({msg: 'O objeto inserido já foi devolvido ou está destinado a doação.'})
             }
         } else {

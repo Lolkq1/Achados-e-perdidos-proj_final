@@ -72,6 +72,10 @@ async function putLocal(req, res) {
         if (!bloco || !nomeFinal) {
             return res.status(400).json({ msg: 'Preencha o bloco e o nome do local.' })
         }
+        
+        if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissao para isso.'})
+        }
 
         let linhasAfetadas = await alterarLocal(id, nomeFinal, bloco)
         if (linhasAfetadas === 0) {
@@ -89,6 +93,10 @@ async function deleteLocal(req, res) {
         let id = parseInt(req.params.id)
         if (!id || isNaN(id)) {
             return res.status(422).json({ msg: 'ID não informado.' })
+        }
+        
+        if (res.locals.user.tipo !== 'administrador') {
+            return res.status(403).json({msg: 'vc nao tem permissao para isso.'})
         }
 
         let linhasAfetadas = await apagarLocal(id)

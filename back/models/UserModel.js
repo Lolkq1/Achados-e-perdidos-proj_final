@@ -89,6 +89,8 @@ async function apagarUser(id) {
     try {
         await pool.execute('DELETE FROM usuario WHERE id=?', [id]) 
     } catch(err) {
+        console.log(err)
+        if (err.errno === 1451) throw new Error("usuário está envolvido em uma entrega/solicitação.", {cause:422})
         throw new Error('erro interno do servidor', {cause: 500})
     }
 }
